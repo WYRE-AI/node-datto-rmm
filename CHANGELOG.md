@@ -1,3 +1,12 @@
+## [2.0.3](https://github.com/WYRE-AI/node-datto-rmm/compare/v2.0.2...v2.0.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump vite to a patched version (CVE-2026-140097) ([#110](https://github.com/WYRE-AI/node-datto-rmm/issues/110)) ([1329055](https://github.com/WYRE-AI/node-datto-rmm/commit/132905586b71cda55e8aad94cf6fe78d61ead85d))
+* never retry HTTP 429, and report 429 and IP blocks clearly ([#105](https://github.com/WYRE-AI/node-datto-rmm/issues/105)) ([55600ad](https://github.com/WYRE-AI/node-datto-rmm/commit/55600adb17edc366f21b7868ec38e198f51b0b78))
+
+
 ## [Unreleased]
 
 ### Security
