@@ -27,6 +27,7 @@
 import semanticRelease from "semantic-release";
 import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function insertReleaseNotes(notes, existing) {
@@ -106,6 +107,6 @@ async function main() {
 // main() at all. fileURLToPath decodes it back to a real path first.
 // (CodeRabbit catch, fleet-wide changelogTitle sweep -- caught on CI's own
 // checkout path shape being safe today, not on this ever having failed.)
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   await main();
 }

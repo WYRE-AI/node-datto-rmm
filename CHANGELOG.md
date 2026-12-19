@@ -54,6 +54,10 @@ Co-authored-by: Claude Opus 5 <noreply@anthropic.com>
 
 ## [Unreleased]
 
+### Fixed
+
+- **release:** keep generated release notes below changelog headers and make direct release-script execution path-safe.
+
 ### Security
 
 - **Resolved js-yaml high-severity advisory CVE-2026-84375** (fixed in js-yaml >= 4.3.2). js-yaml is only a transitive devDependency, pulled on the 4.x line via `cosmiconfig`. Added a scoped npm `override` (`cosmiconfig` → `js-yaml ^4.3.2`) to force the patched line. `npm audit` reports 0 vulnerabilities.
