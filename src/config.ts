@@ -68,6 +68,18 @@ export const DEFAULT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 /**
+ * Default request timeout in milliseconds (30 seconds)
+ */
+export const DEFAULT_TIMEOUT_MS = 30_000;
+
+/**
+ * Longest timeout Node's timers handle (2^31 - 1 ms, about 24.8 days). AbortSignal.timeout()
+ * throws a RangeError for a fraction or a value above 2^32 - 1, and a value above this overflows
+ * to about 1 ms.
+ */
+export const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/**
  * Configuration for the Datto RMM client
  */
 export interface DattoRmmConfig {
@@ -83,6 +95,15 @@ export interface DattoRmmConfig {
   timestamps?: TimestampFormat;
   /** Rate limiting configuration */
   rateLimit?: Partial<RateLimitConfig>;
+  /**
+   * Longest a single HTTP request (API call or token request) may take, in
+   * milliseconds, including reading the response body (default: 30000).
+   * An API call that takes longer fails with DattoRmmTimeoutError, a token
+   * request with DattoRmmAuthenticationError. Neither is retried. A 429, or a
+   * 403 soon after one, is still reported as such if only its body is late.
+   * Must be a whole number from 1 to 2147483647 (MAX_TIMEOUT_MS).
+   */
+  timeoutMs?: number;
 }
 
 /**
@@ -94,6 +115,8 @@ export interface ResolvedConfig {
   apiUrl: string;
   timestamps: TimestampFormat;
   rateLimit: RateLimitConfig;
+  /** Request timeout in milliseconds; DEFAULT_TIMEOUT_MS when absent */
+  timeoutMs?: number;
 }
 
 /**
@@ -110,6 +133,11 @@ export function resolveConfig(config: DattoRmmConfig): ResolvedConfig {
     throw new Error('Either platform or apiUrl must be provided');
   }
 
+  const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_TIMEOUT_MS) {
+    throw new Error(`timeoutMs must be a whole number of milliseconds from 1 to ${MAX_TIMEOUT_MS}`);
+  }
+
   return {
     apiKey: config.apiKey,
     apiSecretKey: config.apiSecretKey,
@@ -119,5 +147,6 @@ export function resolveConfig(config: DattoRmmConfig): ResolvedConfig {
       ...DEFAULT_RATE_LIMIT_CONFIG,
       ...config.rateLimit,
     },
+    timeoutMs,
   };
 }
